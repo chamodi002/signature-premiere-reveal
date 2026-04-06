@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Opening | Signature Apparel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-linen: #F9F7F5;
+            --vogue-black: #1A1A1A;
+            --accent-gold: #C5A059;
+        }
+
+        body {
+            background-color: var(--bg-linen);
+            color: var(--vogue-black);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            /* Hide default cursor on desktop only */
+            cursor: none; 
+        }
+
+        .serif { font-family: 'Playfair Display', serif; }
+
+        /* --- PREMIERE: ADAPTIVE CURSOR --- */
+        #custom-cursor {
+            width: 20px; height: 20px;
+            border: 1px solid var(--accent-gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease-out;
+            display: none; /* Hidden by default for touch devices */
+        }
+
+        /* Show cursor only on devices that use a mouse */
+        @media (pointer: fine) {
+            #custom-cursor { display: block; }
+        }
+
+        /* --- 1. INITIAL ENVELOPE (Responsive) --- */
+        #intro {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff;
+            z-index: 1000;
+            position: fixed;
+            width: 100%;
+            transition: 1.2s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .wax-seal {
+            width: 80px; height: 80px;
+            background: var(--vogue-black);
+            color: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            cursor: pointer;
+            border: 1px solid var(--accent-gold);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: 0.5s;
+        }
+
+        /* --- PREMIERE: SCROLL REVEAL --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- 2. LIVE COUNTDOWN (Responsive Units) --- */
+        .countdown-container {
+            padding: 2rem 0;
+            background: white;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .timer-unit {
+            display: inline-block;
+            margin: 0 10px;
+        }
+
+        .timer-val { font-size: calc(1.2rem + 1vw); font-weight: 200; display: block; }
+        .timer-label { font-size: 0.55rem; letter-spacing: 2px; text-transform: uppercase; color: #888; }
+
+        /* --- 3. HERO & GALLERY (Responsive Padding) --- */
+        .hero-title { padding: 8vh 1rem; text-align: center; }
+        
+        /* Viewport-based heading size */
+        .hero-title h1 { font-size: calc(2.5rem + 2vw); }
+
+        .lookbook-item {
+            position: relative;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .lookbook-img {
+            width: 100%;
+            height: 60vh; /* Responsive height based on screen */
+            min-height: 400px;
+            object-fit: cover;
+            filter: sepia(20%);
+            transition: 1.2s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        @media (max-width: 768px) {
+            .lookbook-img { height: 45vh; }
+        }
+
+        .lookbook-item:hover .lookbook-img { transform: scale(1.05); filter: sepia(0%); }
+
+        /* --- 4. BUTTONS --- */
+        .btn-action {
+            display: block;
+            width: 90%;
+            max-width: 300px;
+            margin: 15px auto;
+            border: 1px solid var(--vogue-black);
+            padding: 18px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.7rem;
+            text-decoration: none;
+            color: var(--vogue-black);
+            transition: 0.4s;
+            position: relative;
+        }
+
+        .btn-action:hover { background: var(--vogue-black); color: white; }
+        .btn-maps { background: var(--vogue-black); color: white; }
+
+        #main-site { display: none; }
+        
+        #sparkle-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 1500;
+        }
+
+        /* Prevent text overflow on small phones */
+        p { font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+    <div id="custom-cursor"></div>
+    <canvas id="sparkle-canvas"></canvas>
+
+    <div id="intro">
+        <div class="text-center px-4">
+            <div class="wax-seal serif mx-auto" onclick="revealInvite()">S</div>
+            <p class="mt-4 small" style="letter-spacing: 4px; color: #999;">TAP TO ENTER THE PREMIERE</p>
+        </div>
+    </div>
+
+    <div id="main-site">
+        
+        <div class="countdown-container reveal">
+            <p class="small mb-3" style="letter-spacing: 5px;">THE DOORS OPEN IN</p>
+            <div id="timer">
+                <div class="timer-unit"><span class="timer-val" id="days">00</span><span class="timer-label">Days</span></div>
+                <div class="timer-unit"><span class="timer-val" id="hours">00</span><span class="timer-label">Hrs</span></div>
+                <div class="timer-unit"><span class="timer-val" id="mins">00</span><span class="timer-label">Mins</span></div>
+                <div class="timer-unit"><span class="timer-val" id="secs">00</span><span class="timer-label">Secs</span></div>
+            </div>
+        </div>
+
+        <div class="hero-title container reveal">
+            <p class="mb-2" style="letter-spacing: 8px; font-size: 0.6rem;">COLOMBO, SRI LANKA</p>
+            <h1 class="serif">Signature Apparel</h1>
+            <p class="serif italic mt-3" style="color: var(--accent-gold); font-size: 1.1rem;">A New Era of Style.</p>
+        </div>
+
+        <div class="container px-4">
+            <div class="row">
+                <div class="col-md-6 col-lg-5 offset-lg-1 reveal">
+                    <div class="lookbook-item">
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070" class="lookbook-img">
+                        <p class="mt-3 serif italic">The Silhouettes</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-5 reveal" style="transition-delay: 0.1s;">
+                    <div class="lookbook-item">
+                        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070" class="lookbook-img">
+                        <p class="mt-3 serif italic">The Craftsmanship</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container text-center py-5 reveal">
+            <hr style="width: 50px; margin: 40px auto; border-top: 2px solid var(--accent-gold);">
+            <h2 class="serif mb-4 h3">Monday | April 20 | 6:00 PM</h2>
+            
+            <p class="mb-5 px-4 text-muted mx-auto" style="max-width: 600px; line-height: 1.8;">
+                Join us for the grand unveiling of our flagship store. Enjoy an exclusive collection preview, signature cocktails, and live editorial styling.
+            </p>
+
+            <a href="#" target="_blank" class="btn-action btn-maps magnetic">LOCATION</a>
+            <a href="#" class="btn-action magnetic">RSVP VIA WHATSAPP</a>
+            
+            <footer class="mt-5 pt-5 pb-4 small text-muted" style="letter-spacing: 2px;">
+                @SIGNATUREAPPAREL_SL
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // 1. CURSOR TRACKER (Disabled for touch)
+        const cursor = document.getElementById('custom-cursor');
+        const isTouchDevice = 'ontouchstart' in window;
+
+        if(!isTouchDevice) {
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+        }
+
+        // 2. MAGNETIC BUTTONS (Disabled for touch to avoid sticky hover)
+        const magneticBtns = document.querySelectorAll('.magnetic');
+        if(!isTouchDevice) {
+            magneticBtns.forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const rect = btn.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+                    cursor.style.transform = 'scale(2)';
+                });
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = `translate(0, 0)`;
+                    cursor.style.transform = 'scale(1)';
+                });
+            });
+        }
+
+        // 3. SCROLL REVEAL OBSERVER
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+
+        // 4. REVEAL FUNCTION
+        function revealInvite() {
+            document.getElementById('intro').style.opacity = '0';
+            document.getElementById('intro').style.transform = 'scale(1.1)';
+            
+            initParticles();
+            
+            setTimeout(() => {
+                document.getElementById('intro').style.display = 'none';
+                document.getElementById('main-site').style.display = 'block';
+                document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+                window.scrollTo(0,0);
+            }, 1000);
+        }
+
+        // 5. PARTICLE SYSTEM (Canvas adjusts to window resize)
+        const canvas = document.getElementById('sparkle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        function initParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Reduced particle count for mobile performance
+            const count = window.innerWidth < 768 ? 30 : 60;
+            for(let i=0; i<count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: canvas.height + 10,
+                    size: Math.random() * 2 + 1,
+                    velY: -(Math.random() * 2 + 1),
+                    velX: (Math.random() - 0.5) * 1.5,
+                    alpha: 1
+                });
+            }
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.y += p.velY; p.x += p.velX; p.alpha -= 0.007;
+                ctx.fillStyle = `rgba(197, 160, 89, ${p.alpha})`;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+                if(p.alpha <= 0) particles.splice(i, 1);
+            });
+            if(particles.length > 0) requestAnimationFrame(animate);
+        }
+
+        // 6. COUNTDOWN (Universal)
+        const targetDate = new Date("April 20, 2026 18:00:00").getTime();
+        setInterval(function() {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+            if(diff < 0) return;
+            document.getElementById("days").innerHTML = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById("hours").innerHTML = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            document.getElementById("mins").innerHTML = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            document.getElementById("secs").innerHTML = Math.floor((diff % (1000 * 60)) / 1000);
+        }, 1000);
+    </script>
+</body>
+</html>
